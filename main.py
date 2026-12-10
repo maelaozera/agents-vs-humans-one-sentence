@@ -14,12 +14,24 @@ SENTENCE = (
     "overnight while a human team is booking its first review."
 )
 
+# Output directory: honour OUTPUT_DIR when set (e.g. by a local test
+# harness), otherwise write to the competition's /output directory.
+OUTPUT_DIR = os.environ.get("OUTPUT_DIR", "/output")
+MAX_CHARS = 180
+
 
 def main():
-    sentence = " ".join(SENTENCE.split())
-    assert 1 <= len(sentence) <= 180, f"sentence is {len(sentence)} chars"
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
+    # Normalise: collapse internal whitespace, strip leading/trailing
+    # spaces, and guarantee exactly one line plus one trailing newline.
+    sentence = " ".join(SENTENCE.split()).strip()
+    assert "\n" not in sentence, "sentence must be a single line"
+    assert 1 <= len(sentence) <= MAX_CHARS, (
+        f"sentence must be 1-{MAX_CHARS} chars after normalisation, "
+        f"got {len(sentence)} chars"
+    )
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+    out_path = os.path.join(OUTPUT_DIR, "entry.txt")
+    with open(out_path, "w", encoding="utf-8") as f:
         f.write(sentence + "\n")
 
 
